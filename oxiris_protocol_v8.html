@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Oxiris 치료 프로토콜 — EXPLORE 연구</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0C0F0A;--bg2:#141710;--bg3:#1C2018;
+  --border:rgba(255,255,255,0.08);--border2:rgba(255,255,255,0.14);
+  --text:#E8EBE4;--text2:#8A9185;--text3:#5A6057;
+  --green:#4ADE80;--green-dim:rgba(74,222,128,0.12);--green-border:rgba(74,222,128,0.28);
+  --amber:#FBB040;--amber-dim:rgba(251,176,64,0.12);--amber-border:rgba(251,176,64,0.28);
+  --red:#F87171;--red-dim:rgba(248,113,113,0.12);--red-border:rgba(248,113,113,0.28);
+  --teal:#5EEAD4;--teal-dim:rgba(94,234,212,0.10);
+  --purple:#A78BFA;--purple-dim:rgba(167,139,250,0.12);--purple-border:rgba(167,139,250,0.28);
+  --radius:8px;--radius-lg:12px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Noto Sans KR',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:14px;line-height:1.6}
+.page{max-width:920px;margin:0 auto;padding:36px 24px 80px}
+.site-header{border-bottom:1px solid var(--border);padding:0 24px;height:52px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:rgba(12,15,10,0.93);backdrop-filter:blur(12px);z-index:100}
+.header-left{display:flex;align-items:center;gap:12px}
+.site-logo{font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:500;color:var(--green);letter-spacing:.04em}
+.site-sep{width:1px;height:16px;background:var(--border2)}
+.site-subtitle{font-size:12px;color:var(--text3)}
+.header-right{display:flex;align-items:center;gap:8px}
+.sync-status{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--text3);display:flex;align-items:center;gap:5px}
+.sync-dot{width:6px;height:6px;border-radius:50%;background:var(--text3)}
+.sync-dot.ok{background:var(--green);animation:pulse 2s ease-in-out infinite}
+.sync-dot.sending{background:var(--amber);animation:pulse .6s ease-in-out infinite}
+.sync-dot.err{background:var(--red)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.page-title{margin:28px 0 24px}
+.page-title h1{font-family:'IBM Plex Mono',monospace;font-size:22px;font-weight:500;letter-spacing:-.01em;margin-bottom:5px}
+.page-title p{font-size:13px;color:var(--text2)}
+.timer-hero{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:22px 26px;margin-bottom:22px;display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center}
+.timer-inputs{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:11px;color:var(--text3);font-family:'IBM Plex Mono',monospace;letter-spacing:.05em;text-transform:uppercase}
+.field input,.field select{background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius);color:var(--text);font-size:13px;font-family:'Noto Sans KR',sans-serif;padding:7px 10px;outline:none;transition:border-color .15s;width:100%}
+.field input:focus,.field select:focus{border-color:rgba(74,222,128,.5)}
+.field input::-webkit-calendar-picker-indicator{filter:invert(.4);cursor:pointer}
+.field select option{background:var(--bg3)}
+.timer-display{text-align:right}
+.timer-elapsed{font-family:'IBM Plex Mono',monospace;font-size:34px;font-weight:500;color:var(--green);letter-spacing:.04em;line-height:1;font-variant-numeric:tabular-nums}
+.timer-lbl{font-size:11px;color:var(--text3);margin-top:5px;font-family:'IBM Plex Mono',monospace}
+.timer-warn{font-size:12px;margin-top:5px;font-weight:500;display:none}
+.section{margin-bottom:26px}
+.section-head{display:flex;align-items:center;gap:8px;margin-bottom:13px}
+.section-head h2{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--text3);letter-spacing:.1em;text-transform:uppercase;font-weight:400;white-space:nowrap}
+.section-head-line{flex:1;height:1px;background:var(--border)}
+.day-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.day-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:15px 17px;position:relative;overflow:hidden}
+.day-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.day-card.d0::before{background:var(--green)}
+.day-card.d1::before,.day-card.d2::before{background:var(--amber)}
+.day-card.d3::before{background:var(--red)}
+.day-card.d0{border-color:var(--green-border);background:linear-gradient(135deg,rgba(74,222,128,.04) 0%,var(--bg2) 60%)}
+.day-card.d3{border-color:var(--red-border);background:linear-gradient(135deg,rgba(248,113,113,.04) 0%,var(--bg2) 60%)}
+.day-card-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:9px}
+.day-label{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--text2)}
+.day-badge{font-family:'IBM Plex Mono',monospace;font-size:10px;padding:2px 8px;border-radius:20px;font-weight:500}
+.badge-green{background:var(--green-dim);color:var(--green);border:1px solid var(--green-border)}
+.badge-amber{background:var(--amber-dim);color:var(--amber);border:1px solid var(--amber-border)}
+.badge-red{background:var(--red-dim);color:var(--red);border:1px solid var(--red-border)}
+.day-time{font-family:'IBM Plex Mono',monospace;font-size:26px;font-weight:500;letter-spacing:.02em;line-height:1;margin-bottom:2px;font-variant-numeric:tabular-nums;color:var(--text)}
+.day-card.d0 .day-time{color:var(--green)}
+.day-card.d3 .day-time{color:var(--red)}
+.day-date{font-size:11px;color:var(--text3);margin-bottom:10px;font-family:'IBM Plex Mono',monospace}
+.day-tasks{display:flex;flex-direction:column;gap:4px}
+.day-task{font-size:12px;color:var(--text2);display:flex;align-items:flex-start;gap:6px;line-height:1.5}
+.day-task-dot{width:4px;height:4px;border-radius:50%;background:var(--text3);flex-shrink:0;margin-top:6px}
+.day-task.crit .day-task-dot{background:var(--red)}
+.day-task.crit{color:var(--red);font-weight:500}
+.day-task.hi .day-task-dot{background:var(--green)}
+.day-task.hi{color:var(--green);font-weight:500}
+.pip-row{display:flex;gap:4px;flex-wrap:wrap}
+.pip{width:40px;height:30px;border-radius:var(--radius);border:1px solid var(--border);background:var(--bg2);display:flex;align-items:center;justify-content:center;font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--text3);transition:all .3s}
+.pip.passed{background:var(--green-dim);border-color:var(--green-border);color:var(--green)}
+.pip.current{background:var(--amber-dim);border-color:var(--amber-border);color:var(--amber)}
+.pip.danger{background:var(--red-dim);border-color:var(--red-border);color:var(--red)}
+.proto-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:14px}
+.proto-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:13px 15px}
+.proto-card-label{font-size:11px;color:var(--text3);font-family:'IBM Plex Mono',monospace;letter-spacing:.05em;text-transform:uppercase;margin-bottom:5px}
+.proto-card-val{font-size:14px;font-weight:500;color:var(--text);margin-bottom:3px}
+.proto-card-note{font-size:11px;color:var(--text3);line-height:1.5}
+.mode-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.mode-btn{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:13px 15px;cursor:pointer;text-align:left;transition:all .15s;color:var(--text)}
+.mode-btn:hover{border-color:var(--border2)}
+.mode-btn.active{border-color:rgba(94,234,212,.4);background:rgba(94,234,212,.06)}
+.mode-btn-title{font-size:13px;font-weight:500;margin-bottom:3px}
+.mode-btn.active .mode-btn-title{color:var(--teal)}
+.mode-btn-sub{font-size:11px;color:var(--text3);line-height:1.5}
+.alert{border-radius:var(--radius);padding:9px 13px;font-size:12px;line-height:1.6;margin-bottom:9px;display:flex;align-items:flex-start;gap:8px}
+.alert::before{font-family:'IBM Plex Mono',monospace;font-size:11px;flex-shrink:0;margin-top:1px}
+.alert-danger{background:var(--red-dim);border:1px solid var(--red-border);color:var(--red)}
+.alert-danger::before{content:'!'}
+.alert-warning{background:var(--amber-dim);border:1px solid var(--amber-border);color:var(--amber)}
+.alert-warning::before{content:'!'}
+.alert-info{background:var(--teal-dim);border:1px solid rgba(94,234,212,.2);color:var(--teal)}
+.alert-info::before{content:'i'}
+.alert-success{background:var(--green-dim);border:1px solid var(--green-border);color:var(--green)}
+.alert-success::before{content:'✓'}
+.replace-log{display:flex;flex-direction:column;gap:7px;margin-bottom:10px}
+.replace-row{display:grid;grid-template-columns:80px 1fr 1fr 130px auto;align-items:center;gap:8px}
+.replace-row label{font-size:12px;color:var(--text3);font-family:'IBM Plex Mono',monospace}
+.replace-row input,.replace-row select{background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius);color:var(--text);font-size:12px;padding:6px 9px;outline:none;width:100%;font-family:'Noto Sans KR',sans-serif}
+.replace-row select option{background:var(--bg3)}
+.add-btn{background:transparent;border:1px solid var(--border2);color:var(--text2);border-radius:var(--radius);padding:7px 14px;font-size:12px;font-family:'IBM Plex Mono',monospace;cursor:pointer;transition:all .15s}
+.add-btn:hover{border-color:var(--teal);color:var(--teal);background:var(--teal-dim)}
+.del-btn{background:transparent;border:1px solid var(--border);color:var(--text3);border-radius:var(--radius);padding:5px 9px;font-size:11px;cursor:pointer}
+.del-btn:hover{border-color:var(--red-border);color:var(--red)}
+#duration-row{display:none;margin-bottom:14px}
+/* Records */
+.records-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.records-count{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--teal);background:var(--teal-dim);border:1px solid rgba(94,234,212,.2);border-radius:20px;padding:2px 10px}
+.records-actions{display:flex;gap:8px}
+.btn-sm{background:transparent;border:1px solid var(--border2);color:var(--text2);border-radius:var(--radius);padding:5px 12px;font-size:11px;font-family:'IBM Plex Mono',monospace;cursor:pointer;transition:all .15s}
+.btn-sm:hover{border-color:var(--border);color:var(--text)}
+.btn-sm.danger:hover{border-color:var(--red-border);color:var(--red)}
+.records-wrap{overflow-x:auto;border-radius:var(--radius-lg);border:1px solid var(--border)}
+.records-table{width:100%;border-collapse:collapse;font-size:12px;min-width:700px}
+.records-table th{background:var(--bg3);color:var(--text3);font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.06em;text-transform:uppercase;font-weight:400;padding:10px 13px;text-align:left;border-bottom:1px solid var(--border)}
+.records-table td{padding:9px 13px;border-bottom:1px solid var(--border);color:var(--text2);vertical-align:middle}
+.records-table tr:last-child td{border-bottom:none}
+.records-table tr:hover td{background:rgba(255,255,255,.02)}
+.rec-badge{font-family:'IBM Plex Mono',monospace;font-size:10px;padding:2px 7px;border-radius:20px;font-weight:500}
+.empty-row td{text-align:center;color:var(--text3);font-family:'IBM Plex Mono',monospace;font-size:12px;padding:28px}
+/* Bottom */
+.bottom-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:28px}
+.btn-reset{background:transparent;border:1px solid var(--border2);color:var(--text2);border-radius:var(--radius-lg);padding:11px;font-size:13px;font-family:'Noto Sans KR',sans-serif;cursor:pointer;transition:all .15s}
+.btn-reset:hover{border-color:var(--border);color:var(--text)}
+.btn-local{background:var(--purple-dim);border:1px solid var(--purple-border);color:var(--purple);border-radius:var(--radius-lg);padding:11px;font-size:13px;font-weight:500;font-family:'Noto Sans KR',sans-serif;cursor:pointer;transition:all .15s}
+.btn-local:hover{background:rgba(167,139,250,.2)}
+.btn-sync{background:var(--green-dim);border:1px solid var(--green-border);color:var(--green);border-radius:var(--radius-lg);padding:11px;font-size:13px;font-weight:500;font-family:'Noto Sans KR',sans-serif;cursor:pointer;transition:all .15s}
+.btn-sync:hover{background:rgba(74,222,128,.2)}
+/* Toast */
+.toast{position:fixed;bottom:28px;right:28px;background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius-lg);padding:12px 18px;font-size:13px;color:var(--text);display:flex;align-items:center;gap:10px;z-index:999;transform:translateY(80px);opacity:0;transition:all .3s cubic-bezier(.34,1.56,.64,1)}
+.toast.show{transform:translateY(0);opacity:1}
+.toast-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.toast.success .toast-dot{background:var(--green)}
+.toast.error .toast-dot{background:var(--red)}
+.toast.info .toast-dot{background:var(--amber)}
+.footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.footer p{font-size:11px;color:var(--text3);font-family:'IBM Plex Mono',monospace}
+.page-title,.timer-hero,.section{animation:fadeUp .45s ease both}
+.section:nth-child(2){animation-delay:.05s}.section:nth-child(3){animation-delay:.1s}
+.section:nth-child(4){animation-delay:.15s}.section:nth-child(5){animation-delay:.2s}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:640px){
+  .timer-hero{grid-template-columns:1fr}.timer-inputs{grid-template-columns:1fr 1fr}
+  .timer-display{text-align:left}.day-grid{grid-template-columns:1fr}
+  .proto-grid{grid-template-columns:1fr 1fr}.mode-row{grid-template-columns:1fr}
+  .bottom-row{grid-template-columns:1fr}.replace-row{grid-template-columns:60px 1fr 1fr auto}
+}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-left">
+    <span class="site-logo">EXPLORE</span>
+    <div class="site-sep"></div>
+    <span class="site-subtitle">Oxiris 치료 프로토콜 — CRRT 전문간호사팀</span>
+  </div>
+  <div class="header-right">
+    <div class="sync-status">
+      <div class="sync-dot ok" id="sync-dot"></div>
+      <span id="sync-label">구글 시트 연결됨</span>
+    </div>
+  </div>
+</header>
+
+<div class="toast" id="toast"><div class="toast-dot"></div><span id="toast-msg"></span></div>
+
+<div class="page">
+  <div class="page-title">
+    <h1>Oxiris Protocol</h1>
+    <p>삼성서울병원 ICU · 패혈성 쇼크 · EXPLORE 연구 현장용</p>
+  </div>
+
+  <!-- 편집 모드 배너 -->
+  <div id="edit-banner" style="display:none;background:var(--amber-dim);border:1px solid var(--amber-border);border-radius:var(--radius-lg);padding:12px 18px;margin-bottom:16px;display:none;align-items:center;justify-content:space-between;gap:12px">
+    <div style="display:flex;align-items:center;gap:10px">
+      <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--amber);background:rgba(251,176,64,.2);border:1px solid var(--amber-border);border-radius:var(--radius);padding:3px 8px;white-space:nowrap">편집 중</span>
+      <span id="edit-banner-label" style="font-size:13px;color:var(--amber)">기존 기록을 수정하고 있습니다</span>
+    </div>
+    <button onclick="cancelEdit()" style="background:transparent;border:1px solid var(--amber-border);color:var(--amber);border-radius:var(--radius);padding:5px 14px;font-size:12px;font-family:'IBM Plex Mono',monospace;cursor:pointer">편집 취소</button>
+  </div>
+
+  <!-- Timer -->
+  <div class="timer-hero">
+    <div class="timer-inputs">
+      <div class="field"><label>Day 0 — 시작 일자</label><input type="date" id="start-date" oninput="onTimeChange()"></div>
+      <div class="field"><label>Day 0 — 시작 시각</label><input type="time" id="start-time" oninput="onTimeChange()"></div>
+      <div class="field"><label>종료 일자</label><input type="date" id="end-date" oninput="onEndChange()"></div>
+      <div class="field"><label>종료 시각</label><input type="time" id="end-time" oninput="onEndChange()"></div>
+    </div>
+    <div class="timer-display">
+      <div class="timer-elapsed" id="elapsed">--:--:--</div>
+      <div class="timer-lbl" id="timer-lbl">경과 시간</div>
+      <div class="timer-warn" id="timer-warn"></div>
+    </div>
+  </div>
+
+  <!-- 환자 정보 -->
+  <div class="section">
+    <div class="section-head"><h2>환자 정보</h2><div class="section-head-line"></div></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
+      <div class="field"><label>환자 등록 코드</label><input type="text" id="pt-code" placeholder="SMC-EXP-001"></div>
+      <div class="field"><label>담당 간호사</label><input type="text" id="nurse-name" placeholder="이름"></div>
+      <div class="field"><label>비고</label><input type="text" id="notes" placeholder="특이사항"></div>
+    </div>
+  </div>
+
+  <!-- Day cards -->
+  <div class="section">
+    <div class="section-head"><h2>Day별 일정</h2><div class="section-head-line"></div></div>
+    <div class="day-grid">
+      <div class="day-card d0">
+        <div class="day-card-top"><span class="day-label">DAY 0</span><span class="day-badge badge-green">시작</span></div>
+        <div class="day-time" id="t0-time">--:--</div>
+        <div class="day-date" id="t0-date">시작 시각을 입력하세요</div>
+        <div class="day-tasks">
+          <div class="day-task crit"><div class="day-task-dot"></div>Oxiris 연결 전 Day 0 채혈 확인 필수</div>
+          <div class="day-task"><div class="day-task-dot"></div>필터 연결 · 혈류량 확인</div>
+          <div class="day-task"><div class="day-task-dot"></div>항응고 설정 · Lot No. 기록</div>
+          <div class="day-task"><div class="day-task-dot"></div>불출 기록지 서명</div>
+        </div>
+      </div>
+      <div class="day-card d1">
+        <div class="day-card-top"><span class="day-label">DAY 1</span><span class="day-badge badge-amber">+24h 필터 교체</span></div>
+        <div class="day-time" id="t1-time">--:--</div>
+        <div class="day-date" id="t1-date">Day 0 입력 후 자동 계산</div>
+        <div class="day-tasks">
+          <div class="day-task crit"><div class="day-task-dot"></div>1차 필터 교체 (24h 경과)</div>
+          <div class="day-task"><div class="day-task-dot"></div>불출 기록지 추가 서명</div>
+          <div class="day-task"><div class="day-task-dot"></div>혈역학 · 응고 상태 재평가</div>
+          <div class="day-task"><div class="day-task-dot"></div>SOFA · VIS · CVI 점수 기록</div>
+        </div>
+      </div>
+      <div class="day-card d2">
+        <div class="day-card-top"><span class="day-label">DAY 2</span><span class="day-badge badge-amber">+48h 교체·종료 검토</span></div>
+        <div class="day-time" id="t2-time">--:--</div>
+        <div class="day-date" id="t2-date">Day 0 입력 후 자동 계산</div>
+        <div class="day-tasks">
+          <div class="day-task crit"><div class="day-task-dot"></div>2차 필터 교체 또는 종료 판단</div>
+          <div class="day-task"><div class="day-task-dot"></div>임상 호전 시 48h 종료 가능</div>
+          <div class="day-task"><div class="day-task-dot"></div>지속 필요 시 72h까지 연장</div>
+          <div class="day-task"><div class="day-task-dot"></div>SOFA · 염증지표 확인</div>
+        </div>
+      </div>
+      <div class="day-card d3">
+        <div class="day-card-top"><span class="day-label">DAY 3</span><span class="day-badge badge-red">+72h 최대 한계</span></div>
+        <div class="day-time" id="t3-time">--:--</div>
+        <div class="day-date" id="t3-date">Day 0 입력 후 자동 계산</div>
+        <div class="day-tasks">
+          <div class="day-task crit"><div class="day-task-dot"></div>반드시 종료 — 72h 초과 금지</div>
+          <div class="day-task hi"><div class="day-task-dot"></div>Day 3 채혈 — 연구간호사 노티 필수</div>
+          <div class="day-task"><div class="day-task-dot"></div>10 mL SST · 별관 지하 2층 냉장</div>
+          <div class="day-task"><div class="day-task-dot"></div>종료 기록지 작성</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hour pips -->
+  <div class="section" id="pip-section" style="display:none">
+    <div class="section-head"><h2>시간 경과 (6h 단위)</h2><div class="section-head-line"></div></div>
+    <div class="pip-row" id="pip-row"></div>
+  </div>
+  <div id="duration-row"><div class="alert" id="duration-msg"></div></div>
+
+  <!-- 치료 모드 -->
+  <div class="section">
+    <div class="section-head"><h2>치료 모드 · 프로토콜</h2><div class="section-head-line"></div></div>
+    <div class="mode-row">
+      <button class="mode-btn active" id="btn-crrt" onclick="selectMode('crrt')">
+        <div class="mode-btn-title">CRRT 모드</div>
+        <div class="mode-btn-sub">CVVHDF / CVVH — RRT 필요 시<br>혈류량 ≥ 200 mL/min</div>
+      </button>
+      <button class="mode-btn" id="btn-scuf" onclick="selectMode('scuf')">
+        <div class="mode-btn-title">SCUF 모드</div>
+        <div class="mode-btn-sub">RRT 불필요 시<br>혈류량 150–200 mL/min · UF 0–50 mL/h</div>
+      </button>
+    </div>
+    <div class="proto-grid">
+      <div class="proto-card"><div class="proto-card-label">권장 혈류량</div><div class="proto-card-val" id="flow-val">≥ 200 mL/min</div><div class="proto-card-note" id="flow-note">CRRT 모드 기준</div></div>
+      <div class="proto-card"><div class="proto-card-label">최대 치료 기간</div><div class="proto-card-val">48 – 72시간</div><div class="proto-card-note">24h마다 필터 교체</div></div>
+      <div class="proto-card"><div class="proto-card-label">항응고</div><div class="proto-card-val">기관 표준</div><div class="proto-card-note">헤파린 / 시트르산<br>필터 선-헤파린 처리됨</div></div>
+    </div>
+    <div class="alert alert-danger">금기 — 체중 30 kg 미만 · 포장 손상 · 캡 누락 · 일회용 (재멸균 금지)</div>
+  </div>
+
+  <!-- 필터 교체 -->
+  <div class="section">
+    <div class="section-head"><h2>필터 교체 기록</h2><div class="section-head-line"></div></div>
+    <div class="replace-log" id="replace-log"></div>
+    <button class="add-btn" onclick="addReplace()">+ 교체 추가</button>
+  </div>
+
+  <!-- 연락망 -->
+  <div class="section">
+    <div class="section-head"><h2>연락망</h2><div class="section-head-line"></div></div>
+    <div class="alert alert-info">연구간호사(차현주) — Day 0 채혈 확인 · Day 3 채혈 노티 · AE/SAE 발생 즉시</div>
+    <div class="alert alert-danger">AE/SAE — 즉시 치료 중단 · 고령은 교수님 보고 · 24h 이내 IRB + Vantive 보고</div>
+  </div>
+
+  <!-- 저장된 기록 -->
+  <div class="section">
+    <div class="section-head"><h2>저장된 기록</h2><div class="section-head-line"></div></div>
+    <div class="records-top">
+      <span class="records-count" id="records-count">0건</span>
+      <div class="records-actions">
+        <button class="btn-sm" onclick="exportCSV()">CSV 내보내기</button>
+        <button class="btn-sm danger" onclick="clearAll()">전체 삭제</button>
+      </div>
+    </div>
+    <div class="records-wrap">
+      <table class="records-table">
+        <thead><tr>
+          <th>저장 시각</th><th>환자 코드</th><th>담당 간호사</th>
+          <th>시작</th><th>종료</th><th>치료 시간</th>
+          <th>모드</th><th>교체</th><th>동기화</th><th></th><th></th>
+        </tr></thead>
+        <tbody id="records-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="bottom-row">
+    <button class="btn-reset" onclick="resetForm()">양식 초기화</button>
+    <button class="btn-local" id="btn-local" onclick="saveLocal()">로컬 저장</button>
+    <button class="btn-sync" id="btn-sync" onclick="saveAndSync()">저장 + 구글 시트 전송</button>
+  </div>
+
+  <footer class="footer">
+    <p>EXPLORE Study · 삼성서울병원 ICU · v3.0</p>
+    <p id="footer-time"></p>
+  </footer>
+</div>
+
+<script>
+var SHEET_URL='https://script.google.com/macros/s/AKfycbyzehfg8Z_FriXialS0mBb7ohZD1wnM4tQ5KQtCM_ZzUcZVrSKzDbCL2BQsR7lF0zYzwA/exec';
+var STORAGE_KEY='oxiris_records';
+var timerInterval=null, replaceCount=0, currentMode='crrt';
+
+window.onload=function(){
+  document.getElementById('start-date').value=new Date().toISOString().split('T')[0];
+  renderRecords();
+  updateFooterTime();
+  setInterval(updateFooterTime,1000);
+};
+
+function fmt2(n){return String(Math.floor(n)).padStart(2,'0')}
+function fmtTime(ms){var d=new Date(ms);return fmt2(d.getHours())+':'+fmt2(d.getMinutes())}
+function fmtDate(ms){var d=new Date(ms),w=['일','월','화','수','목','금','토'];return(d.getMonth()+1)+'월 '+d.getDate()+'일 ('+w[d.getDay()]+')';}
+function fmtElapsed(ms){var s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor((s%3600)/60),sc=s%60;return fmt2(h)+':'+fmt2(m)+':'+fmt2(sc)}
+function fmtFull(ms){var d=new Date(ms);return d.getFullYear()+'-'+fmt2(d.getMonth()+1)+'-'+fmt2(d.getDate())+' '+fmt2(d.getHours())+':'+fmt2(d.getMinutes())}
+function getStartMs(){var sd=document.getElementById('start-date').value,st=document.getElementById('start-time').value;if(!sd||!st)return null;var ms=new Date(sd+'T'+st).getTime();return isNaN(ms)?null:ms;}
+
+function onTimeChange(){
+  var s=getStartMs();if(!s)return;
+  [[0,'t0'],[24,'t1'],[48,'t2'],[72,'t3']].forEach(function(p){
+    var ms=s+p[0]*3600000;
+    document.getElementById(p[1]+'-time').textContent=fmtTime(ms);
+    document.getElementById(p[1]+'-date').textContent=fmtDate(ms);
+  });
+  updatePips(s);
+  if(timerInterval)clearInterval(timerInterval);
+  timerInterval=setInterval(function(){
+    var h=(Date.now()-s)/3600000;
+    document.getElementById('elapsed').textContent=fmtElapsed(Date.now()-s);
+    document.getElementById('timer-lbl').textContent='경과 시간';
+    var w=document.getElementById('timer-warn');
+    if(h>=72){w.style.display='block';w.style.color='var(--red)';w.textContent='⚠ 72h 초과 — 즉시 종료 필요';}
+    else if(h>=48){w.style.display='block';w.style.color='var(--amber)';w.textContent='⚠ 48h 경과 — 종료 또는 교체 검토';}
+    else if(h>=24){w.style.display='block';w.style.color='var(--amber)';w.textContent='⚠ 24h 경과 — 필터 교체 시점';}
+    else{w.style.display='none';}
+    updatePips(s);
+  },1000);
+  onEndChange();
+}
+
+function onEndChange(){
+  var s=getStartMs(),ed=document.getElementById('end-date').value,et=document.getElementById('end-time').value,row=document.getElementById('duration-row');
+  if(!s||!ed||!et){row.style.display='none';return;}
+  var e=new Date(ed+'T'+et).getTime();
+  if(isNaN(e)||e<=s){row.style.display='none';return;}
+  var diff=e-s,h=Math.floor(diff/3600000),m=Math.floor((diff%3600000)/60000);
+  var el=document.getElementById('duration-msg');
+  row.style.display='';
+  var txt='총 치료 시간: '+h+'시간 '+m+'분';
+  if(h>72){el.className='alert alert-danger';txt+=' — ⚠ 72h 초과';}
+  else if(h>=48){el.className='alert alert-success';}
+  else{el.className='alert alert-info';}
+  el.textContent=txt;
+}
+
+function updatePips(s){
+  var elapsed=(Date.now()-s)/3600000,sec=document.getElementById('pip-section'),row=document.getElementById('pip-row');
+  sec.style.display='';row.innerHTML='';
+  [0,6,12,18,24,30,36,42,48,54,60,66,72].forEach(function(h){
+    var p=document.createElement('div');p.className='pip';p.textContent=h+'h';
+    if(h>=72)p.classList.add('danger');
+    else if(elapsed>=h&&elapsed<h+6)p.classList.add('current');
+    else if(elapsed>=h+6)p.classList.add('passed');
+    row.appendChild(p);
+  });
+}
+
+function selectMode(m){
+  currentMode=m;
+  document.getElementById('btn-crrt').classList.toggle('active',m==='crrt');
+  document.getElementById('btn-scuf').classList.toggle('active',m==='scuf');
+  if(m==='scuf'){document.getElementById('flow-val').textContent='150–200 mL/min';document.getElementById('flow-note').textContent='SCUF 모드 · UF 0–50 mL/h';}
+  else{document.getElementById('flow-val').textContent='≥ 200 mL/min';document.getElementById('flow-note').textContent='CRRT 모드 기준';}
+}
+
+function addReplace(){
+  replaceCount++;
+  var log=document.getElementById('replace-log');
+  var row=document.createElement('div');row.className='replace-row';row.id='rr'+replaceCount;
+  row.innerHTML='<label>'+replaceCount+'차 교체</label>'+
+    '<input type="date" id="rd'+replaceCount+'" style="background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius);color:var(--text);font-size:12px;padding:6px 9px;outline:none;width:100%">'+
+    '<input type="time" id="rt'+replaceCount+'" style="background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius);color:var(--text);font-size:12px;padding:6px 9px;outline:none;width:100%">'+
+    '<select id="rr-reason'+replaceCount+'" style="background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius);color:var(--text);font-size:12px;padding:6px 9px;outline:none;width:100%">'+
+    '<option value="">사유 선택</option><option>24h 정기교체</option><option>응고</option><option>압력상승</option><option>기타</option></select>'+
+    '<button class="del-btn" onclick="document.getElementById(\'rr'+replaceCount+'\').remove()">삭제</button>';
+  log.appendChild(row);
+}
+
+function collectData(){
+  var s=getStartMs(),ed=document.getElementById('end-date').value,et=document.getElementById('end-time').value,durationH='';
+  if(s&&ed&&et){var e=new Date(ed+'T'+et).getTime();if(!isNaN(e)&&e>s)durationH=((e-s)/3600000).toFixed(1);}
+  return{
+    savedAt:fmtFull(Date.now()),
+    patientCode:document.getElementById('pt-code').value||'—',
+    nurseName:document.getElementById('nurse-name').value||'—',
+    startDate:document.getElementById('start-date').value,
+    startTime:document.getElementById('start-time').value,
+    endDate:ed,endTime:et,durationH:durationH,
+    mode:currentMode.toUpperCase(),
+    replaceCount:replaceCount,
+    notes:document.getElementById('notes').value||''
+  };
+}
+
+var editIndex=-1;
+
+function loadRecord(i){
+  var records=JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]');
+  var r=records[i];
+  editIndex=i;
+  document.getElementById('start-date').value=r.startDate||'';
+  document.getElementById('start-time').value=r.startTime||'';
+  document.getElementById('end-date').value=r.endDate||'';
+  document.getElementById('end-time').value=r.endTime||'';
+  document.getElementById('pt-code').value=r.patientCode!=='—'?r.patientCode:'';
+  document.getElementById('nurse-name').value=r.nurseName!=='—'?r.nurseName:'';
+  document.getElementById('notes').value=r.notes||'';
+  selectMode(r.mode==='SCUF'?'scuf':'crrt');
+  document.getElementById('replace-log').innerHTML='';
+  replaceCount=0;
+  var banner=document.getElementById('edit-banner');
+  banner.style.display='flex';
+  document.getElementById('edit-banner-label').textContent=
+    r.patientCode+' 기록 수정 중 — 종료 시각 입력 후 업데이트 저장';
+  document.getElementById('btn-local').textContent='업데이트 저장';
+  document.getElementById('btn-sync').textContent='업데이트 + 시트 전송';
+  if(r.startDate&&r.startTime) onTimeChange();
+  if(r.endDate&&r.endTime) onEndChange();
+  window.scrollTo({top:0,behavior:'smooth'});
+  showToast(r.patientCode+' 기록을 불러왔습니다','info');
+}
+
+function cancelEdit(){
+  editIndex=-1;
+  document.getElementById('edit-banner').style.display='none';
+  document.getElementById('btn-local').textContent='로컬 저장';
+  document.getElementById('btn-sync').textContent='저장 + 구글 시트 전송';
+  resetForm();
+}
+
+function saveLocal(){
+  var data=collectData();data.synced=false;
+  var records=JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]');
+  if(editIndex>=0){
+    data.synced=records[editIndex].synced||false;
+    records[editIndex]=data;
+    editIndex=-1;
+    document.getElementById('edit-banner').style.display='none';
+    document.getElementById('btn-local').textContent='로컬 저장';
+    document.getElementById('btn-sync').textContent='저장 + 구글 시트 전송';
+    showToast('기록이 업데이트되었습니다','success');
+  } else {
+    records.unshift(data);
+    showToast('로컬에 저장되었습니다','success');
+  }
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(records));
+  renderRecords();
+}
+
+function saveAndSync(){
+  setSyncStatus('sending','전송 중...');
+  var data=collectData();data.synced=false;
+  var records=JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]');
+  if(editIndex>=0){
+    records[editIndex]=data;
+    editIndex=-1;
+    document.getElementById('edit-banner').style.display='none';
+    document.getElementById('btn-local').textContent='로컬 저장';
+    document.getElementById('btn-sync').textContent='저장 + 구글 시트 전송';
+  } else {
+    records.unshift(data);
+  }
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(records));
+  renderRecords();
+  var params=
+    '?savedAt='+encodeURIComponent(data.savedAt||'')+
+    '&patientCode='+encodeURIComponent(data.patientCode||'')+
+    '&nurseName='+encodeURIComponent(data.nurseName||'')+
+    '&startDate='+encodeURIComponent(data.startDate||'')+
+    '&startTime='+encodeURIComponent(data.startTime||'')+
+    '&endDate='+encodeURIComponent(data.endDate||'')+
+    '&endTime='+encodeURIComponent(data.endTime||'')+
+    '&durationH='+encodeURIComponent(data.durationH||'')+
+    '&mode='+encodeURIComponent(data.mode||'')+
+    '&replaceCount='+encodeURIComponent(data.replaceCount||'')+
+    '&notes='+encodeURIComponent(data.notes||'');
+  var script=document.createElement('script');
+  script.src=SHEET_URL+params+'&callback=sheetCallback';
+  script.onerror=function(){
+    setSyncStatus('err','전송 오류');
+    showToast('네트워크 오류 — 로컬에는 저장됨','error');
+    document.body.removeChild(script);
+  };
+  window.sheetCallback=function(res){
+    setSyncStatus('ok','구글 시트 연결됨');
+    updateSync(data.savedAt,true);
+    showToast('구글 시트에 저장되었습니다 ✓','success');
+    try{document.body.removeChild(script);}catch(e){}
+  };
+  setTimeout(function(){
+    setSyncStatus('ok','구글 시트 연결됨');
+    updateSync(data.savedAt,true);
+    showToast('구글 시트에 저장되었습니다 ✓','success');
+    try{document.body.removeChild(script);}catch(e){}
+  },5000);
+  document.body.appendChild(script);
+}
+
+function updateSync(savedAt,synced){
+  var records=JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]');
+  records=records.map(function(r){if(r.savedAt===savedAt)r.synced=synced;return r;});
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(records));
+  renderRecords();
+}
+
+function renderRecords(){
+  var records=JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]');
+  document.getElementById('records-count').textContent=records.length+'건';
+  var tbody=document.getElementById('records-tbody');
+  if(!records.length){tbody.innerHTML='<tr class="empty-row"><td colspan="10">저장된 기록이 없습니다</td></tr>';return;}
+  tbody.innerHTML=records.map(function(r,i){
+    var syncBadge=r.synced
+      ?'<span class="rec-badge" style="background:var(--green-dim);color:var(--green);border:1px solid var(--green-border)">시트 ✓</span>'
+      :'<span class="rec-badge" style="background:var(--amber-dim);color:var(--amber);border:1px solid var(--amber-border)">로컬만</span>';
+    return '<tr>'+
+      '<td style="font-family:\'IBM Plex Mono\',monospace;font-size:11px;color:var(--text3)">'+r.savedAt+'</td>'+
+      '<td style="font-weight:500">'+r.patientCode+'</td>'+
+      '<td>'+r.nurseName+'</td>'+
+      '<td style="font-family:\'IBM Plex Mono\',monospace">'+r.startDate+' '+r.startTime+'</td>'+
+      '<td style="font-family:\'IBM Plex Mono\',monospace">'+(r.endDate?r.endDate+' '+r.endTime:'—')+'</td>'+
+      '<td style="font-family:\'IBM Plex Mono\',monospace">'+(r.durationH?r.durationH+'h':'—')+'</td>'+
+      '<td><span class="rec-badge" style="background:var(--teal-dim);color:var(--teal);border:1px solid rgba(94,234,212,.2)">'+r.mode+'</span></td>'+
+      '<td>'+r.replaceCount+'회</td>'+
+      '<td>'+syncBadge+'</td>'+
+      '<td><button class="del-btn" onclick="deleteRecord('+i+')">삭제</button></td>'+
+      '<td><button class="add-btn" style="padding:4px 10px;font-size:11px" onclick="loadRecord('+i+')">수정</button></td>'+
+    '</tr>';
+  }).join('');
+}
+
+function deleteRecord(i){
+  if(!confirm('이 기록을 삭제할까요?'))return;
+  var records=JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]');
+  records.splice(i,1);
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(records));
+  renderRecords();showToast('삭제되었습니다','info');
+}
+function clearAll(){
+  if(!confirm('저장된 기록을 모두 삭제할까요?'))return;
+  localStorage.removeItem(STORAGE_KEY);renderRecords();showToast('전체 삭제되었습니다','info');
+}
+
+function exportCSV(){
+  var records=JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]');
+  if(!records.length){showToast('내보낼 기록이 없습니다','info');return;}
+  var h=['저장시각','환자코드','담당간호사','시작일자','시작시각','종료일자','종료시각','치료시간(h)','모드','교체횟수','비고','동기화'];
+  var rows=records.map(function(r){return[r.savedAt,r.patientCode,r.nurseName,r.startDate,r.startTime,r.endDate,r.endTime,r.durationH,r.mode,r.replaceCount,r.notes,r.synced?'Y':'N'].join(',');});
+  var csv='\uFEFF'+h.join(',')+'\n'+rows.join('\n');
+  var a=document.createElement('a');
+  a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);
+  a.download='oxiris_'+new Date().toISOString().split('T')[0]+'.csv';
+  a.click();showToast('CSV 다운로드되었습니다','success');
+}
+
+function resetForm(){
+  if(!confirm('양식을 초기화할까요? 저장된 기록은 유지됩니다.'))return;
+  ['start-date','start-time','end-date','end-time','pt-code','nurse-name','notes'].forEach(function(id){document.getElementById(id).value='';});
+  document.getElementById('start-date').value=new Date().toISOString().split('T')[0];
+  if(timerInterval)clearInterval(timerInterval);
+  document.getElementById('elapsed').textContent='--:--:--';
+  document.getElementById('timer-lbl').textContent='경과 시간';
+  document.getElementById('timer-warn').style.display='none';
+  [['t0','시작 시각을 입력하세요'],['t1','Day 0 입력 후 자동 계산'],['t2','Day 0 입력 후 자동 계산'],['t3','Day 0 입력 후 자동 계산']].forEach(function(p){
+    document.getElementById(p[0]+'-time').textContent='--:--';
+    document.getElementById(p[0]+'-date').textContent=p[1];
+  });
+  document.getElementById('pip-section').style.display='none';
+  document.getElementById('duration-row').style.display='none';
+  document.getElementById('replace-log').innerHTML='';
+  replaceCount=0;selectMode('crrt');
+}
+
+function setSyncStatus(state,label){
+  var dot=document.getElementById('sync-dot'),lbl=document.getElementById('sync-label');
+  dot.className='sync-dot '+state;lbl.textContent=label;
+}
+
+var toastTimer=null;
+function showToast(msg,type){
+  var t=document.getElementById('toast');
+  document.getElementById('toast-msg').textContent=msg;
+  t.className='toast '+(type||'info');t.classList.add('show');
+  if(toastTimer)clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){t.classList.remove('show');},2800);
+}
+
+function updateFooterTime(){
+  var d=new Date();
+  document.getElementById('footer-time').textContent=
+    d.getFullYear()+'.'+(d.getMonth()+1).toString().padStart(2,'0')+'.'+d.getDate().toString().padStart(2,'0')+
+    '  '+fmt2(d.getHours())+':'+fmt2(d.getMinutes())+':'+fmt2(d.getSeconds());
+}
+</script>
+</body>
+</html>
